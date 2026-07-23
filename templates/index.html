@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iris · canal de luz</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #0A0A12;
+    --bg-panel: #121220;
+    --line: #24243A;
+    --text-primary: #E9E7F5;
+    --text-dim: #6E6E88;
+    --danger: #FF6161;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+
+  .font-mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* El fondo entero se tiñe muy sutilmente del color que Iris esta
+     mostrando en este momento: la pagina es una extension del propio
+     LED, no solo un panel que lo describe. */
+  #ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    transition: background 900ms ease;
+    background: radial-gradient(circle at 50% 32%, rgba(20,20,35,0.55) 0%, var(--bg-void) 62%);
+  }
+
+  #orb-wrap {
+    position: relative;
+    width: 220px;
+    height: 220px;
+  }
+
+  #orb {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: rgb(15,15,25);
+    box-shadow: 0 0 60px 10px rgba(15,15,25,0.5);
+    transition: background-color 260ms ease, box-shadow 260ms ease;
+  }
+
+  #orb-secondary {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    right: -6px;
+    bottom: 4px;
+    border-radius: 9999px;
+    background: transparent;
+    box-shadow: none;
+    border: 2px solid var(--bg-void);
+    transition: background-color 260ms ease, box-shadow 260ms ease, opacity 200ms ease;
+    opacity: 0;
+  }
+
+  /* --- Efectos, uno por cada entrada de effects en emotions.json --- */
+
+  .fx-blink { transition-duration: 0ms, 0ms; }
+
+  @keyframes fx-pulse-kf {
+    0%   { transform: scale(1);    filter: brightness(1); }
+    50%  { transform: scale(1.14); filter: brightness(1.35); }
+    100% { transform: scale(1);    filter: brightness(1); }
+  }
+  .fx-pulse { animation-name: fx-pulse-kf; animation-timing-function: ease-in-out; animation-iteration-count: 1; }
+
+  @keyframes fx-breathe-kf {
+    0%   { transform: scale(0.94); filter: brightness(0.55); }
+    50%  { transform: scale(1.05); filter: brightness(1.05); }
+    100% { transform: scale(0.94); filter: brightness(0.55); }
+  }
+  .fx-breathe { animation-name: fx-breathe-kf; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+
+  @keyframes fx-rainbow-kf {
+    0%   { filter: hue-rotate(0deg) saturate(1.3); }
+    100% { filter: hue-rotate(360deg) saturate(1.3); }
+  }
+  .fx-rainbow { animation-name: fx-rainbow-kf; animation-timing-function: linear; animation-iteration-count: infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #orb, #orb-secondary, .fx-pulse, .fx-breathe, .fx-rainbow { animation: none !important; transition: none !important; }
+  }
+
+  /* --- Switch de "mostrar emociones" --- */
+  .switch-track { transition: background-color 150ms ease; }
+  .switch-thumb { transition: transform 150ms ease; }
+  input:checked + .switch-track { background-color: #4C4C8A; }
+  input:checked + .switch-track .switch-thumb { transform: translateX(16px); }
+
+  #log::-webkit-scrollbar { width: 6px; }
+  #log::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+</style>
+</head>
+<body class="min-h-screen">
+<div id="ambient"></div>
+
+<div class="relative z-10 min-h-screen flex flex-col items-center px-4 py-6">
+  <div class="w-full max-w-md flex flex-col flex-1">
+
+    <!-- Barra superior -->
+    <header class="flex items-center justify-between mb-8">
+      <div class="flex items-center gap-2">
+        <span id="conn-dot" class="w-2 h-2 rounded-full bg-[var(--text-dim)]"></span>
+        <span class="font-mono text-xs tracking-[0.2em] uppercase text-[var(--text-dim)]">Iris · canal de luz</span>
+      </div>
+      <label class="flex items-center gap-2 cursor-pointer select-none">
+        <span class="font-mono text-xs text-[var(--text-dim)]">emociones</span>
+        <span class="relative inline-block w-9 h-5">
+          <input id="toggle-emotions" type="checkbox" class="peer sr-only" checked>
+          <span class="switch-track absolute inset-0 rounded-full bg-[var(--line)]">
+            <span class="switch-thumb absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-[var(--text-primary)]"></span>
+          </span>
+        </span>
+      </label>
+    </header>
+
+    <!-- Orbe -->
+    <div class="flex flex-col items-center justify-center flex-1">
+      <div id="orb-wrap">
+        <div id="orb"></div>
+        <div id="orb-secondary"></div>
+      </div>
+
+      <div id="label-pill" class="font-mono text-xs text-[var(--text-dim)] mt-6 text-center min-h-[1.2em] transition-opacity duration-200">
+        &mdash;
+      </div>
+    </div>
+
+    <!-- Banner de error -->
+    <div id="error-banner" class="hidden font-mono text-xs text-[var(--danger)] border border-[var(--danger)]/40 bg-[var(--danger)]/10 rounded-md px-3 py-2 mb-3"></div>
+
+    <!-- Bitacora -->
+    <div class="mt-4">
+      <div class="flex items-center gap-3 mb-2">
+        <div class="h-px flex-1 bg-[var(--line)]"></div>
+        <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--text-dim)]">bit&aacute;cora</span>
+        <div class="h-px flex-1 bg-[var(--line)]"></div>
+      </div>
+      <div id="log" class="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1"></div>
+    </div>
+
+    <!-- Input -->
+    <form id="form" class="mt-4 flex items-center gap-2 border border-[var(--line)] bg-[var(--bg-panel)] rounded-xl px-3 py-2">
+      <input id="input" type="text" autocomplete="off" placeholder="Escribile algo a Iris..."
+             class="flex-1 bg-transparent outline-none text-sm placeholder:text-[var(--text-dim)]">
+      <button id="send-btn" type="submit" aria-label="Enviar"
+              class="w-8 h-8 shrink-0 rounded-lg bg-[var(--line)] hover:bg-[#33335a] transition-colors flex items-center justify-center">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  const orb = document.getElementById('orb');
+  const orbSecondary = document.getElementById('orb-secondary');
+  const ambient = document.getElementById('ambient');
+  const labelPill = document.getElementById('label-pill');
+  const form = document.getElementById('form');
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('send-btn');
+  const log = document.getElementById('log');
+  const errorBanner = document.getElementById('error-banner');
+  const connDot = document.getElementById('conn-dot');
+  const toggleEmotions = document.getElementById('toggle-emotions');
+
+  let blinkTimer = null;
+  let showEmotions = true;
+
+  function rgbStr(rgb) { return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`; }
+
+  function glowFor(rgb, strength) {
+    return `0 0 ${60 * strength}px ${14 * strength}px rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.55)`;
+  }
+
+  function setAmbient(rgb) {
+    ambient.style.background =
+      `radial-gradient(circle at 50% 32%, rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.16) 0%, var(--bg-void) 62%)`;
+  }
+
+  function clearEffectClasses(el) {
+    el.classList.remove('fx-pulse', 'fx-breathe', 'fx-rainbow', 'fx-blink');
+    el.style.animation = '';
+  }
+
+  function labelFor(g) {
+    let text = `${g.emotion1} · ${g.intensity1} · ${g.effect} · ${g.speed_key}`;
+    if (g.emotion2) text += ` + ${g.emotion2}`;
+    return text;
+  }
+
+  /* Aplica un gesto (tal como lo devuelve /api/message o /api/emotions)
+     al orbe. Los efectos aca reflejan uno a uno los que describe
+     emotions.json: solid (sin animacion), fade (transicion), pulse
+     (un latido), breathe (bucle continuo), blink:N (parpadeo), rainbow
+     (recorrido de espectro). */
+  function applyGesture(g, opts) {
+    opts = opts || {};
+    if (blinkTimer) { clearInterval(blinkTimer); blinkTimer = null; }
+
+    const rgb1 = g.rgb1;
+    clearEffectClasses(orb);
+
+    if (opts.silent) {
+      labelPill.style.opacity = '0.5';
+    }
+    labelPill.textContent = showEmotions ? labelFor(g) : '· · ·';
+
+    setAmbient(rgb1);
+
+    if (g.rgb2) {
+      orbSecondary.style.opacity = '1';
+      orbSecondary.style.background = rgbStr(g.rgb2);
+      orbSecondary.style.boxShadow = glowFor(g.rgb2, 0.6);
+    } else {
+      orbSecondary.style.opacity = '0';
+    }
+
+    const speedMs = Math.max(60, g.speed_ms || 450);
+
+    switch (g.effect_type) {
+      case 'fade':
+        orb.style.transitionDuration = `${speedMs * 1.6}ms, ${speedMs * 1.6}ms`;
+        orb.style.background = rgbStr(rgb1);
+        orb.style.boxShadow = glowFor(rgb1, 1);
+        break;
+
+      case 'pulse':
+        orb.style.transitionDuration = '220ms, 220ms';
+        orb.style.background = rgbStr(rgb1);
+        orb.style.boxShadow = glowFor(rgb1, 1);
+        orb.style.animationDuration = `${speedMs * 2}ms`;
+        void orb.offsetWidth;
+        orb.classList.add('fx-pulse');
+        break;
+
+      case 'breathe':
+        orb.style.transitionDuration = '400ms, 400ms';
+        orb.style.background = rgbStr(rgb1);
+        orb.style.boxShadow = glowFor(rgb1, 1);
+        orb.style.animationDuration = `${speedMs * 6}ms`;
+        orb.classList.add('fx-breathe');
+        break;
+
+      case 'rainbow':
+        orb.style.transitionDuration = '400ms, 400ms';
+        orb.style.background = rgbStr(rgb1);
+        orb.style.boxShadow = glowFor(rgb1, 1);
+        orb.style.animationDuration = `${speedMs * 8}ms`;
+        orb.classList.add('fx-rainbow');
+        break;
+
+      case 'blink': {
+        const total = Math.max(1, g.effect_param || 1) * 2;
+        orb.style.transitionDuration = '0ms, 0ms';
+        let toggles = 0;
+        let on = true;
+        const paint = () => {
+          if (on) {
+            orb.style.background = rgbStr(rgb1);
+            orb.style.boxShadow = glowFor(rgb1, 1);
+          } else {
+            orb.style.background = 'rgb(6,6,10)';
+            orb.style.boxShadow = 'none';
+          }
+        };
+        paint();
+        blinkTimer = setInterval(() => {
+          toggles++;
+          on = !on;
+          paint();
+          if (toggles >= total) {
+            clearInterval(blinkTimer);
+            blinkTimer = null;
+            orb.style.transitionDuration = '220ms, 220ms';
+            orb.style.background = rgbStr(rgb1);
+            orb.style.boxShadow = glowFor(rgb1, 1);
+          }
+        }, speedMs);
+        break;
+      }
+
+      default:
+        orb.style.transitionDuration = '180ms, 180ms';
+        orb.style.background = rgbStr(rgb1);
+        orb.style.boxShadow = glowFor(rgb1, 1);
+        break;
+    }
+  }
+
+  function addLogEntry(text, gesture) {
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-2 text-sm';
+
+    const time = document.createElement('span');
+    time.className = 'font-mono text-[10px] text-[var(--text-dim)] shrink-0';
+    time.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const chip = document.createElement('span');
+    chip.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+    chip.style.background = gesture ? rgbStr(gesture.rgb1) : 'var(--line)';
+
+    const msg = document.createElement('span');
+    msg.className = 'flex-1 truncate text-[var(--text-primary)]';
+    msg.textContent = text;
+
+    const tag = document.createElement('span');
+    tag.className = 'log-emotion font-mono text-[10px] text-[var(--text-dim)] shrink-0';
+    tag.textContent = gesture ? gesture.emotion1 : '';
+    tag.style.display = showEmotions ? 'inline' : 'none';
+
+    row.append(time, chip, msg, tag);
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function showError(message) {
+    errorBanner.textContent = message;
+    errorBanner.classList.remove('hidden');
+  }
+  function hideError() {
+    errorBanner.classList.add('hidden');
+  }
+
+  toggleEmotions.addEventListener('change', () => {
+    showEmotions = toggleEmotions.checked;
+    document.querySelectorAll('.log-emotion').forEach(el => {
+      el.style.display = showEmotions ? 'inline' : 'none';
+    });
+    if (window.__lastGesture) {
+      labelPill.textContent = showEmotions ? labelFor(window.__lastGesture) : '· · ·';
+    }
+  });
+
+  async function init() {
+    try {
+      const res = await fetch('/api/emotions');
+      if (!res.ok) throw new Error('status ' + res.status);
+      const data = await res.json();
+      window.__thinkingGesture = data.thinking;
+      window.__lastGesture = data.idle;
+      applyGesture(data.idle);
+      connDot.classList.remove('bg-[var(--text-dim)]');
+      connDot.classList.add('bg-[#39D98A]');
+    } catch (err) {
+      connDot.classList.add('bg-[var(--danger)]');
+      showError('No se pudo conectar con el servidor de Iris. Revis\u00e1 que app.py y Ollama est\u00e9n corriendo.');
+    }
+  }
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+
+    hideError();
+    input.value = '';
+    input.disabled = true;
+    sendBtn.disabled = true;
+
+    // Estado "pensando" inmediato, sin esperar al modelo.
+    if (window.__thinkingGesture) {
+      applyGesture(window.__thinkingGesture, { silent: true });
+    }
+
+    try {
+      const res = await fetch('/api/message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text }),
+      });
+      const data = await res.json();
+
+      if (!data.ok) {
+        showError(data.error || 'Iris no pudo responder.');
+        addLogEntry(text, null);
+      } else {
+        if (data.format_failed) {
+          showError('Iris no logr\u00f3 formatear su respuesta; se muestra un gesto de error.');
+        }
+        window.__lastGesture = data.gesture;
+        applyGesture(data.gesture);
+        addLogEntry(text, data.gesture);
+      }
+    } catch (err) {
+      showError('No se pudo contactar al servidor.');
+      addLogEntry(text, null);
+    } finally {
+      input.disabled = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>

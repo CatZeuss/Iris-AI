@@ -1,0 +1,345 @@
+{
+  "_schema_version": "1.0",
+  "_notes": [
+    "Este archivo es la fuente de verdad de los colores/efectos de Iris.",
+    "iris-bridge.py SIEMPRE reescribe el rgb/efecto que envia el modelo",
+    "usando lo que hay aca, en lugar de lo que la IA haya escrito en su linea.",
+    "Si una emocion nueva llega y no existe en 'emotions', el bridge la agrega",
+    "automaticamente aca con el rgb propuesto por la IA (origin: 'learned').",
+    "Puedes editar los valores de 'emotions' en caliente: no hace falta",
+    "relanzar ollama ni el Modelfile para que el cambio de color tenga efecto."
+  ],
+  "intensity_levels": {
+    "_notes": "Multiplicador de brillo (0-1) aplicado al rgb base de la emocion.",
+    "low": 0.35,
+    "medium": 0.6,
+    "high": 0.85,
+    "veryhigh": 1.0
+  },
+  "speeds": {
+    "_notes": "Duracion en milisegundos de un 'paso' de animacion para el Arduino.",
+    "slow": 900,
+    "medium": 450,
+    "fast": 180
+  },
+  "effects": {
+    "_notes": "Lista de efectos soportados por el firmware de Arduino.",
+    "solid": "Color fijo, sin animacion.",
+    "fade": "Transicion suave desde el color anterior hacia el nuevo.",
+    "pulse": "El color sube y baja de brillo una vez (latido corto).",
+    "breathe": "El color sube y baja de brillo en bucle continuo (respiracion).",
+    "blink": "Parpadeo de N veces (blink:N), luego queda en solid.",
+    "rainbow": "Recorre el espectro completo HSV a la velocidad indicada."
+  },
+  "default_emotion": "idle",
+  "emotions": {
+    "idle": {
+      "rgb": [
+        15,
+        15,
+        25
+      ],
+      "effect": "breathe",
+      "speed": "slow",
+      "intensity_default": "low",
+      "origin": "predefined"
+    },
+    "greeting": {
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "effect": "fade",
+      "speed": "medium",
+      "intensity_default": "high",
+      "origin": "predefined"
+    },
+    "joy": {
+      "rgb": [
+        255,
+        210,
+        0
+      ],
+      "effect": "solid",
+      "speed": "medium",
+      "intensity_default": "high",
+      "origin": "predefined"
+    },
+    "sadness": {
+      "rgb": [
+        0,
+        60,
+        255
+      ],
+      "effect": "breathe",
+      "speed": "slow",
+      "intensity_default": "medium",
+      "origin": "predefined"
+    },
+    "anger": {
+      "rgb": [
+        255,
+        0,
+        0
+      ],
+      "effect": "pulse",
+      "speed": "fast",
+      "intensity_default": "high",
+      "origin": "predefined"
+    },
+    "fear": {
+      "rgb": [
+        0,
+        0,
+        139
+      ],
+      "effect": "pulse",
+      "speed": "slow",
+      "intensity_default": "medium",
+      "origin": "predefined"
+    },
+    "surprise": {
+      "rgb": [
+        0,
+        255,
+        255
+      ],
+      "effect": "fade",
+      "speed": "fast",
+      "intensity_default": "veryhigh",
+      "origin": "predefined"
+    },
+    "disgust": {
+      "rgb": [
+        100,
+        150,
+        0
+      ],
+      "effect": "blink:2",
+      "speed": "medium",
+      "intensity_default": "medium",
+      "origin": "predefined"
+    },
+    "trust": {
+      "rgb": [
+        0,
+        200,
+        120
+      ],
+      "effect": "solid",
+      "speed": "medium",
+      "intensity_default": "medium",
+      "origin": "predefined"
+    },
+    "anticipation": {
+      "rgb": [
+        255,
+        140,
+        0
+      ],
+      "effect": "fade",
+      "speed": "medium",
+      "intensity_default": "medium",
+      "origin": "predefined"
+    },
+    "love": {
+      "rgb": [
+        255,
+        20,
+        120
+      ],
+      "effect": "breathe",
+      "speed": "slow",
+      "intensity_default": "high",
+      "origin": "predefined"
+    },
+    "calm": {
+      "rgb": [
+        100,
+        180,
+        255
+      ],
+      "effect": "breathe",
+      "speed": "slow",
+      "intensity_default": "low",
+      "origin": "predefined"
+    },
+    "curiosity": {
+      "rgb": [
+        190,
+        120,
+        255
+      ],
+      "effect": "fade",
+      "speed": "medium",
+      "intensity_default": "medium",
+      "origin": "predefined"
+    },
+    "confusion": {
+      "rgb": [
+        150,
+        150,
+        150
+      ],
+      "effect": "blink:3",
+      "speed": "medium",
+      "intensity_default": "low",
+      "origin": "predefined"
+    },
+    "excitement": {
+      "rgb": [
+        255,
+        80,
+        0
+      ],
+      "effect": "pulse",
+      "speed": "fast",
+      "intensity_default": "veryhigh",
+      "origin": "predefined"
+    },
+    "contentment": {
+      "rgb": [
+        255,
+        190,
+        120
+      ],
+      "effect": "solid",
+      "speed": "slow",
+      "intensity_default": "medium",
+      "origin": "predefined"
+    },
+    "pride": {
+      "rgb": [
+        255,
+        215,
+        0
+      ],
+      "effect": "solid",
+      "speed": "medium",
+      "intensity_default": "high",
+      "origin": "predefined"
+    },
+    "shame": {
+      "rgb": [
+        90,
+        0,
+        90
+      ],
+      "effect": "fade",
+      "speed": "slow",
+      "intensity_default": "low",
+      "origin": "predefined"
+    },
+    "embarrassment": {
+      "rgb": [
+        255,
+        100,
+        150
+      ],
+      "effect": "blink:2",
+      "speed": "medium",
+      "intensity_default": "low",
+      "origin": "predefined"
+    },
+    "jealousy": {
+      "rgb": [
+        0,
+        150,
+        50
+      ],
+      "effect": "pulse",
+      "speed": "medium",
+      "intensity_default": "medium",
+      "origin": "predefined"
+    },
+    "loneliness": {
+      "rgb": [
+        30,
+        30,
+        80
+      ],
+      "effect": "breathe",
+      "speed": "slow",
+      "intensity_default": "low",
+      "origin": "predefined"
+    },
+    "gratitude": {
+      "rgb": [
+        255,
+        180,
+        200
+      ],
+      "effect": "fade",
+      "speed": "slow",
+      "intensity_default": "medium",
+      "origin": "predefined"
+    },
+    "hope": {
+      "rgb": [
+        150,
+        220,
+        255
+      ],
+      "effect": "fade",
+      "speed": "medium",
+      "intensity_default": "medium",
+      "origin": "predefined"
+    },
+    "awe": {
+      "rgb": [
+        130,
+        0,
+        255
+      ],
+      "effect": "fade",
+      "speed": "slow",
+      "intensity_default": "high",
+      "origin": "predefined"
+    },
+    "boredom": {
+      "rgb": [
+        80,
+        80,
+        80
+      ],
+      "effect": "solid",
+      "speed": "slow",
+      "intensity_default": "low",
+      "origin": "predefined"
+    },
+    "thinking": {
+      "rgb": [
+        0,
+        180,
+        255
+      ],
+      "effect": "breathe",
+      "speed": "medium",
+      "intensity_default": "medium",
+      "origin": "predefined"
+    },
+    "error": {
+      "rgb": [
+        255,
+        0,
+        0
+      ],
+      "effect": "blink:5",
+      "speed": "fast",
+      "intensity_default": "veryhigh",
+      "origin": "predefined"
+    },
+    "alien_wonder": {
+      "rgb": [
+        180,
+        50,
+        255
+      ],
+      "effect": "rainbow",
+      "speed": "slow",
+      "intensity_default": "medium",
+      "origin": "predefined"
+    }
+  }
+}

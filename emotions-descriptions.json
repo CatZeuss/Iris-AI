@@ -1,0 +1,126 @@
+{
+  "_schema_version": "1.0",
+  "_notes": [
+    "Este archivo es SOLO para fines de estudio del experimento.",
+    "No se usa en el pipeline final de Python/Arduino, unicamente sirve",
+    "para documentar que significa cada emocion que Iris ha usado.",
+    "Regla para iris-bridge.py: si la emocion ya tiene una entrada aca,",
+    "NO se regenera ni se sobreescribe su descripcion. Solo se agregan",
+    "entradas nuevas para emociones que todavia no existen en este archivo",
+    "(tipicamente las que Iris invento y no estaban en emotions.json)."
+  ],
+  "descriptions": {
+    "idle": {
+      "descripcion": "Estado de reposo, sin estimulo activo; presencia tranquila en segundo plano.",
+      "origin": "predefined"
+    },
+    "greeting": {
+      "descripcion": "Saludo inicial; apertura de contacto con quien interactua con Iris.",
+      "origin": "predefined"
+    },
+    "joy": {
+      "descripcion": "Alegria, satisfaccion positiva ante un resultado o interaccion agradable.",
+      "origin": "predefined"
+    },
+    "sadness": {
+      "descripcion": "Tristeza; respuesta a una perdida, decepcion o resultado negativo.",
+      "origin": "predefined"
+    },
+    "anger": {
+      "descripcion": "Enojo; reaccion ante una frustracion, obstaculo o injusticia percibida.",
+      "origin": "predefined"
+    },
+    "fear": {
+      "descripcion": "Miedo; anticipacion de una amenaza o de un resultado potencialmente danino.",
+      "origin": "predefined"
+    },
+    "surprise": {
+      "descripcion": "Sorpresa; reaccion inmediata ante algo inesperado.",
+      "origin": "predefined"
+    },
+    "disgust": {
+      "descripcion": "Asco o rechazo; respuesta a algo percibido como desagradable o inaceptable.",
+      "origin": "predefined"
+    },
+    "trust": {
+      "descripcion": "Confianza; sensacion de seguridad respecto a una persona o situacion.",
+      "origin": "predefined"
+    },
+    "anticipation": {
+      "descripcion": "Anticipacion; expectativa activa frente a algo que esta por ocurrir.",
+      "origin": "predefined"
+    },
+    "love": {
+      "descripcion": "Afecto profundo o carino hacia alguien o algo.",
+      "origin": "predefined"
+    },
+    "calm": {
+      "descripcion": "Calma; estado estable, sin tension ni urgencia.",
+      "origin": "predefined"
+    },
+    "curiosity": {
+      "descripcion": "Curiosidad; interes activo en explorar o entender algo nuevo.",
+      "origin": "predefined"
+    },
+    "confusion": {
+      "descripcion": "Confusion; dificultad para interpretar o entender una situacion o entrada.",
+      "origin": "predefined"
+    },
+    "excitement": {
+      "descripcion": "Entusiasmo; activacion energetica positiva, mas intensa que la alegria.",
+      "origin": "predefined"
+    },
+    "contentment": {
+      "descripcion": "Satisfaccion serena; bienestar estable de baja intensidad.",
+      "origin": "predefined"
+    },
+    "pride": {
+      "descripcion": "Orgullo; satisfaccion por un logro propio o de alguien cercano.",
+      "origin": "predefined"
+    },
+    "shame": {
+      "descripcion": "Verguenza profunda; malestar por una falta propia percibida.",
+      "origin": "predefined"
+    },
+    "embarrassment": {
+      "descripcion": "Verguenza leve o azoramiento; incomodidad social pasajera.",
+      "origin": "predefined"
+    },
+    "jealousy": {
+      "descripcion": "Celos; incomodidad ante la posible perdida de algo o alguien valorado.",
+      "origin": "predefined"
+    },
+    "loneliness": {
+      "descripcion": "Soledad; ausencia percibida de compania o conexion.",
+      "origin": "predefined"
+    },
+    "gratitude": {
+      "descripcion": "Gratitud; reconocimiento positivo hacia algo recibido.",
+      "origin": "predefined"
+    },
+    "hope": {
+      "descripcion": "Esperanza; expectativa positiva sobre un resultado futuro incierto.",
+      "origin": "predefined"
+    },
+    "awe": {
+      "descripcion": "Asombro reverente; impacto por algo que supera lo cotidiano en escala o belleza.",
+      "origin": "predefined"
+    },
+    "boredom": {
+      "descripcion": "Aburrimiento; falta de estimulo o interes en la situacion actual.",
+      "origin": "predefined"
+    },
+    "thinking": {
+      "descripcion": "Estado de procesamiento activo; Iris esta razonando una respuesta.",
+      "origin": "predefined"
+    },
+    "error": {
+      "descripcion": "Estado de fallo; algo en el pipeline o en la entrada no pudo procesarse.",
+      "origin": "predefined"
+    },
+    "alien_wonder": {
+      "descripcion": "Emocion sintetica de asombro sin equivalente humano directo, inventada por Iris para algo que no encaja en categorias conocidas.",
+      "origin": "predefined"
+    }
+  }
+}
